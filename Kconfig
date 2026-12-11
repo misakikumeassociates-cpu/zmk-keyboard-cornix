@@ -1,0 +1,6 @@
+# Module-level Kconfig (zephyr/module.yml: build.kconfig = Kconfig).
+
+config CORNIX_DONGLE_STATUS_HID
+	bool "Dongle: expose per-peripheral status over a second (vendor) USB HID interface"
+	default n
+	depends on ZMK_SPLIT_ROLE_CENTRAL && ZMK_USB && ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING

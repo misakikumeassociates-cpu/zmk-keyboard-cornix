@@ -13,6 +13,25 @@
 #   - 左右とも深い眠り（deep sleep）を切った（-DCONFIG_ZMK_SLEEP=n）。公式ファームと同じく「つないだまま」にする（2026-11-10 久米と決定）
 ---
 include:
+  # ---- ドングル構成（XIAO を PC の真ん中に挿す。左右とも無線の peripheral）----
+  #   組で使う：shiro_dongle_xiao（XIAO）＋ shiro_left_for_dongle（左）＋ shiro_right（右）。
+  #   役割を替える前に reset_xiao・reset_cornix_left・reset_cornix_right を各機に入れて設定（ペアリング）を消す。
+  #   XIAO は買ったときの SoftDevice の配置のまま（snippet nrf52840-nosd なし）。画面なし → ZMK_DISPLAY=n
+  #   接続の調整は左の shiro_left_studio_lat0_bat2 と同じ：間隔 7.5ms・latency 0・timeout 2s・2M PHY なし・深い眠りなし
+  #   ZMK Studio（snippet と STUDIO=y の両方が要る。shield の conf は =n なので cmake-args で上書き）
+  #   状態 HID v3（64バイト。左右の電池・接続・PHY を Windows が GET_REPORT で読む）＋ USB の HID を 2 つに
+  - board: xiao_ble//zmk
+    shield: cornix_dongle_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_DISPLAY=n -DCONFIG_ZMK_SPLIT_BLE_PREF_INT=6 -DCONFIG_ZMK_SPLIT_BLE_PREF_LATENCY=0 -DCONFIG_ZMK_SPLIT_BLE_PREF_TIMEOUT=200 -DCONFIG_BT_CTLR_PHY_2M=n -DCONFIG_ZMK_SLEEP=n -DCONFIG_ZMK_STUDIO=y -DCONFIG_CORNIX_DONGLE_STATUS_HID=y -DCONFIG_USB_HID_DEVICE_COUNT=2
+    artifact-name: shiro_dongle_xiao
+
+  # ---- 左（ドングル用の peripheral）：USB 有線の左（cornix_left）とは別の版 ----
+  - board: cornix_ph_left
+    shield: cornix_indicator
+    cmake-args: -DCONFIG_ZMK_SLEEP=n
+    artifact-name: shiro_left_for_dongle
+
   # 古い版（ドングル構成・lat5・plain など）の uf2 は C:\Users\info\cornix-zmk-out\run-42915090697\ と git 履歴にある
 
   # ---- 右：切り戻し用の元の形 ----

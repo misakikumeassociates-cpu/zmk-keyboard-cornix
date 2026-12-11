@@ -8,6 +8,7 @@
 /{
     chosen {
         zmk,kscan = &mock_kscan;
+        zmk,physical-layout = &layout_50; /* Studio 用。cornix.dtsi と同じ指定 */
     };
     mock_kscan: kscan_1 {
         compatible = "zmk,kscan-mock";

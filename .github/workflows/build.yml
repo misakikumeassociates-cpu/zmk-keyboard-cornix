@@ -15,6 +15,9 @@ on:
       - "build.yaml"
       - "zephyr/module.yml"
       - "dts/**"
+      - "src/**"
+      - "CMakeLists.txt"
+      - "Kconfig"
       - ".github/workflows/build.yml"
       # pin-check compares this file's ZMK revision too.
       - ".github/workflows/release_with_tag.yml"
