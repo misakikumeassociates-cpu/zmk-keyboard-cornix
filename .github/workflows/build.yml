@@ -18,6 +18,8 @@ on:
       - "src/**"
       - "CMakeLists.txt"
       - "Kconfig"
+      - "patches/**"
+      - ".github/workflows/build-user-config-patched.yml"
       - ".github/workflows/build.yml"
       # pin-check compares this file's ZMK revision too.
       - ".github/workflows/release_with_tag.yml"
@@ -29,9 +31,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: cc -Wall -Wextra -Werror -I. -o /tmp/policy_test tests/reconnect_policy_test.c && /tmp/policy_test
 
-  # The ZMK revision is hardcoded in three places (config/west.yml plus the
-  # `uses:` lines in build.yml and release_with_tag.yml, which GitHub does not
-  # allow to be dynamic). Fail fast if a bump missed one of them.
+  # The ZMK revision is written in two places (config/west.yml and the header of
+  # build-user-config-patched.yml, a copy of ZMK's own workflow). Fail fast if a
+  # bump missed one of them.
   pin-check:
     runs-on: ubuntu-latest
     steps:
@@ -41,7 +43,7 @@ jobs:
           west_rev=$(awk '$1 == "-" && $2 == "name:" && $3 == "zmk" {found=1} found && $1 == "revision:" {print $2; exit}' config/west.yml)
           echo "config/west.yml pins zmk @ $west_rev"
           status=0
-          for wf in .github/workflows/build.yml .github/workflows/release_with_tag.yml; do
+          for wf in .github/workflows/build-user-config-patched.yml; do
             wf_rev=$(grep -oE 'build-user-config\.yml@[0-9a-f]+' "$wf" | cut -d@ -f2)
             if [ "$wf_rev" != "$west_rev" ]; then
               echo "::error file=$wf::pins ZMK @ ${wf_rev:-<none>} but config/west.yml pins @ $west_rev"
@@ -51,5 +53,6 @@ jobs:
           exit $status
 
   build:
-    # Pinned to the same ZMK revision as config/west.yml (verified by pin-check).
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@904c9aec8822d79149d42c8a9a77e8828eb08f5a
+    # Official workflow + patches/*.patch, pinned to the same ZMK revision as
+    # config/west.yml (verified by pin-check).
+    uses: ./.github/workflows/build-user-config-patched.yml
